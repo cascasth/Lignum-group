@@ -1,0 +1,50 @@
+/* =====================================================================
+   BRILLO TURQUESA QUE SIGUE AL CURSOR
+   Se usa en: index.html, inteligencia-artificial.html y comunicacion-estrategica.html
+   Cómo activarlo en una sección: agrega el atributo data-brillo al contenedor
+   de las tarjetas. Opciones:
+     data-brillo                      → fondo claro (tarjetas + bordes + espacio entre ellas)
+     data-brillo="oscuro"             → fondo azul (intensidades más suaves)
+     data-brillo-tarjetas="no"        → solo una luz suave en todo el fondo, sin tarjetas
+   ===================================================================== */
+:root{
+  --brillo-color:46 196 182;    /* Color del brillo en RGB. 46 196 182 = turquesa de marca (#2EC4B6) */
+  --brillo-tamano:280px;        /* Radio del brillo */
+  --brillo-superficie:.16;      /* Intensidad sobre las tarjetas (0 a 1) */
+  --brillo-borde:.85;           /* Intensidad en los bordes de las tarjetas (0 a 1) */
+  --brillo-hueco:.10;           /* Intensidad en el espacio entre tarjetas (0 a 1) */
+  --brillo-desvanecer:.45s;     /* Tiempo en que aparece/desaparece */
+}
+/* Intensidades para secciones con fondo azul */
+[data-brillo="oscuro"]{
+  --brillo-superficie:.12;
+  --brillo-borde:.6;
+  --brillo-hueco:.16;
+}
+/* Tamaño de la luz cuando ilumina todo el fondo de una sección */
+[data-brillo-tarjetas="no"]{--brillo-tamano:420px;--brillo-hueco:.14}
+[data-brillo="oscuro"][data-brillo-tarjetas="no"]{--brillo-hueco:.16}
+
+/* Estructura (no hace falta tocar de aquí para abajo) */
+[data-brillo]{position:relative}
+[data-brillo]>*{position:relative;z-index:1}
+[data-brillo]:not([data-brillo-tarjetas="no"])>*>*{position:relative;z-index:1}
+/* Solo con ratón y sin "movimiento reducido" */
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+  [data-brillo]::before,
+  [data-brillo]:not([data-brillo-tarjetas="no"])>*::before,
+  [data-brillo]:not([data-brillo-tarjetas="no"])>*::after{content:"";position:absolute;pointer-events:none;opacity:0;transition:opacity var(--brillo-desvanecer) ease}
+  /* luz general (espacio entre tarjetas o todo el fondo) */
+  [data-brillo]::before{inset:-20px;z-index:0;
+    -webkit-mask:linear-gradient(90deg,transparent,#000 20px,#000 calc(100% - 20px),transparent),linear-gradient(transparent,#000 20px,#000 calc(100% - 20px),transparent);-webkit-mask-composite:source-in;
+    mask:linear-gradient(90deg,transparent,#000 20px,#000 calc(100% - 20px),transparent),linear-gradient(transparent,#000 20px,#000 calc(100% - 20px),transparent);mask-composite:intersect;background:radial-gradient(var(--brillo-tamano) circle at var(--gx,50%) var(--gy,50%),rgb(var(--brillo-color) / var(--brillo-hueco)),transparent 70%)}
+  [data-brillo-tarjetas="no"]::before{inset:0;-webkit-mask:none;mask:none}
+  /* superficie de cada tarjeta */
+  [data-brillo]:not([data-brillo-tarjetas="no"])>*::after{inset:0;z-index:0;background:radial-gradient(var(--brillo-tamano) circle at var(--x,50%) var(--y,50%),rgb(var(--brillo-color) / var(--brillo-superficie)),transparent 70%)}
+  /* borde de cada tarjeta */
+  [data-brillo]:not([data-brillo-tarjetas="no"])>*::before{inset:0;z-index:0;padding:1px;background:radial-gradient(calc(var(--brillo-tamano) * .8) circle at var(--x,50%) var(--y,50%),rgb(var(--brillo-color) / var(--brillo-borde)),transparent 70%);
+    -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+  [data-brillo].brillo-on::before,
+  [data-brillo].brillo-on>*::before,
+  [data-brillo].brillo-on>*::after{opacity:1}
+}
