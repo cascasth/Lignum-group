@@ -1,6 +1,14 @@
 <!doctype html>
 <html lang="es-MX"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-W7L73MX8E8"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-W7L73MX8E8');
+</script>
 <title>IA para mujeres de 40+ | Taller Express Lignum</title>
 <meta name="description" content="Taller práctico de IA para mujeres de 40+. Nuevas fechas: miércoles 9 y domingo 13 de diciembre de 2026, de 11:00 a 13:00 h (CDMX), en vivo con Teresa y Fernando. Precio de introducción $299 MXN.">
 <link rel="icon" href="/images/buho%20trazos.png">
@@ -97,7 +105,14 @@ window.copyClabe=function(){
  const value=byId('clabe').textContent.trim();
  if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(value).then(()=>alert('CLABE copiada')).catch(()=>fallbackCopy(value));
  else fallbackCopy(value);
+ track('copiar_clabe',{metodo_pago:'spei'});
 };
+
+// Eventos de Google Analytics
+function track(name,params){if(typeof gtag==='function')gtag('event',name,Object.assign({pagina:'taller-ia-mujeres'},params||{}));}
+const paypal=byId('paypalDirect');
+if(paypal)paypal.addEventListener('click',()=>track('begin_checkout',{currency:'MXN',value:299,metodo_pago:'paypal'}));
+document.querySelectorAll('a[href="#inscripcion"]').forEach(a=>a.addEventListener('click',()=>track('clic_inscribirme',{ubicacion:a.closest('.sticky')?'barra_movil':'menu'})));
 
 })();
 </script></body></html>
